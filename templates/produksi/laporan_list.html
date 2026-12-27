@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Laporan Produksi - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Laporan Produksi Harian{% endblock %}
+{% block content %}
+<div class="card content-card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 190px;" placeholder="Cari kode / SKU...">
+        <select name="produk" class="form-select form-select-sm" style="width: 180px;">
+          <option value="">Semua produk</option>
+          {% for p in produk_list %}
+            <option value="{{ p.pk }}" {% if selected_produk == p.pk|stringformat:'s' %}selected{% endif %}>{{ p.kode_sku }} - {{ p.nama }}</option>
+          {% endfor %}
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 150px;">
+          <option value="">Semua status</option>
+          {% for val, label in statuses %}
+            <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+      </form>
+      <div class="d-flex gap-2">
+        <a href="{% url 'produksi:rekap' %}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-bar-chart-line me-1"></i> Rekap
+        </a>
+        {% if request.user.is_gudang_role %}
+          <a href="{% url 'produksi:create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Input Laporan
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Tanggal</th>
+            <th>Produk</th>
+            <th class="text-end">Target</th>
+            <th class="text-end">Bagus</th>
+            <th class="text-end">Reject</th>
+            <th class="text-end">Downtime</th>
+            <th>Status</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr class="{% if item.is_superseded %}table-light text-muted{% endif %}">
+              <td class="fw-semibold text-nowrap">
+                {{ item.kode_laporan }}
+                {% if item.nomor_revisi > 0 %}<span class="badge text-bg-info">Rev {{ item.nomor_revisi }}</span>{% endif %}
+                {% if item.is_superseded %}<span class="badge text-bg-secondary">Digantikan</span>{% endif %}
+              </td>
+              <td class="small text-nowrap">{{ item.tanggal|date:"d/m/Y" }}</td>
+              <td class="small"><span class="fw-semibold">{{ item.produk.kode_sku }}</span> {{ item.produk.nama }}</td>
+              <td class="text-end">{{ item.target_qty }}</td>
+              <td class="text-end fw-semibold text-success">{{ item.hasil_bagus }}</td>
+              <td class="text-end {% if item.reject_qty > 0 %}text-danger{% endif %}">{{ item.reject_qty }}</td>
+              <td class="text-end small">{{ item.downtime_menit }} mnt</td>
+              <td>
+                {% if item.status == 'APPROVED' %}<span class="badge text-bg-success">Approved</span>
+                {% elif item.status == 'SUBMITTED' %}<span class="badge text-bg-warning">Diajukan</span>
+                {% elif item.status == 'REVISION_REQUESTED' %}<span class="badge text-bg-danger">Dikembalikan</span>
+                {% else %}<span class="badge text-bg-secondary">Draft</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'produksi:detail' item.pk %}" class="btn btn-outline-primary btn-sm">Detail</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" class="text-center text-muted py-4">Belum ada laporan produksi.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

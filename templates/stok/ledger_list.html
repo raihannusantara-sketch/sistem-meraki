@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Ledger Stok - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Ledger Mutasi Stok (Read-Only){% endblock %}
+{% block content %}
+<div class="card content-card">
+  <div class="card-body">
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 210px;" placeholder="Cari SKU / kode ref / catatan...">
+      <select name="produk" class="form-select form-select-sm" style="width: 210px;">
+        <option value="">Semua produk</option>
+        {% for p in produk_list %}
+          <option value="{{ p.pk }}" {% if selected_produk == p.pk|stringformat:'s' %}selected{% endif %}>{{ p.kode_sku }} - {{ p.nama }}</option>
+        {% endfor %}
+      </select>
+      <select name="movement" class="form-select form-select-sm" style="width: 190px;">
+        <option value="">Semua jenis mutasi</option>
+        {% for val, label in movements %}
+          <option value="{{ val }}" {% if selected_movement == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Produk</th>
+            <th>Jenis Mutasi</th>
+            <th class="text-end">Perubahan</th>
+            <th class="text-end">Saldo Akhir</th>
+            <th>Referensi</th>
+            <th>Catatan</th>
+            <th>Oleh</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+            <tr>
+              <td class="small text-nowrap">{{ e.created_at|date:"d/m/Y H:i:s" }}</td>
+              <td class="small"><span class="fw-semibold">{{ e.produk.kode_sku }}</span> {{ e.produk.nama }}</td>
+              <td><span class="badge text-bg-light border text-dark">{{ e.get_movement_type_display }}</span></td>
+              <td class="text-end fw-semibold {% if e.qty_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                {% if e.qty_change > 0 %}+{% endif %}{{ e.qty_change }}
+              </td>
+              <td class="text-end fw-semibold">{{ e.balance_after }}</td>
+              <td class="small text-nowrap">{{ e.reference_code|default:e.reference_type }}</td>
+              <td class="small">{{ e.note|default:"-" }}</td>
+              <td class="small text-muted">{{ e.created_by.username|default:"system" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">Belum ada transaksi mutasi stok.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

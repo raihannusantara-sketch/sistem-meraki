@@ -3,17 +3,42 @@
     <i class="bi bi-speedometer2"></i><span>Beranda</span>
   </a>
 
+  <div class="nav-section">Produksi &amp; Stok</div>
+  <a class="nav-link {% if request.resolver_match.app_name == 'produksi' and request.resolver_match.url_name != 'rekap' %}active{% endif %}" href="{% url 'produksi:list' %}">
+    <i class="bi bi-clipboard-check"></i><span>Laporan Produksi</span>
+  </a>
+  <a class="nav-link {% if request.resolver_match.app_name == 'produksi' and request.resolver_match.url_name == 'rekap' %}active{% endif %}" href="{% url 'produksi:rekap' %}">
+    <i class="bi bi-bar-chart-line"></i><span>Rekap Produksi</span>
+  </a>
+  <a class="nav-link {% if request.resolver_match.app_name == 'stok' and request.resolver_match.url_name == 'saldo_list' %}active{% endif %}" href="{% url 'stok:saldo_list' %}">
+    <i class="bi bi-boxes"></i><span>Saldo Stok</span>
+  </a>
+  <a class="nav-link {% if request.resolver_match.app_name == 'stok' and request.resolver_match.url_name == 'ledger_list' %}active{% endif %}" href="{% url 'stok:ledger_list' %}">
+    <i class="bi bi-journal-text"></i><span>Ledger Stok</span>
+  </a>
+  <a class="nav-link {% if request.resolver_match.app_name == 'stok' and 'opname' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'stok:opname_list' %}">
+    <i class="bi bi-list-check"></i><span>Stok Opname</span>
+  </a>
+  <a class="nav-link {% if request.resolver_match.app_name == 'stok' and 'rusak' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'stok:rusak_list' %}">
+    <i class="bi bi-trash3"></i><span>Barang Rusak</span>
+  </a>
+  {% if request.user.is_admin_role %}
+    <a class="nav-link {% if request.resolver_match.app_name == 'stok' and 'stok_awal' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'stok:stok_awal' %}">
+      <i class="bi bi-file-earmark-arrow-up"></i><span>Import Stok Awal</span>
+    </a>
+  {% endif %}
+
   <div class="nav-section">Master Data</div>
-  <a class="nav-link {% if 'produk' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:produk_list' %}">
+  <a class="nav-link {% if request.resolver_match.app_name == 'master' and 'produk' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:produk_list' %}">
     <i class="bi bi-box-seam"></i><span>Produk</span>
   </a>
-  <a class="nav-link {% if 'satuan' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:satuan_list' %}">
+  <a class="nav-link {% if request.resolver_match.app_name == 'master' and 'satuan' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:satuan_list' %}">
     <i class="bi bi-rulers"></i><span>Satuan</span>
   </a>
-  <a class="nav-link {% if 'customer' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:customer_list' %}">
+  <a class="nav-link {% if request.resolver_match.app_name == 'master' and 'customer' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:customer_list' %}">
     <i class="bi bi-people"></i><span>Customer</span>
   </a>
-  <a class="nav-link {% if 'mapping' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:mapping_list' %}">
+  <a class="nav-link {% if request.resolver_match.app_name == 'master' and 'mapping' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:mapping_list' %}">
     <i class="bi bi-arrow-left-right"></i><span>Mapping SKU</span>
   </a>
 

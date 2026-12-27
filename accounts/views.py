@@ -10,6 +10,9 @@ from django.views.generic import CreateView, ListView, TemplateView, UpdateView
 from audit.models import AuditLog
 from audit.services import compute_diff, log_audit, snapshot_model
 from master.models import Customer, MappingSKUCustomer, Produk, Satuan
+from produksi.models import LaporanProduksi
+from stok.models import PembuanganRusak, StokOpname
+from stok.services import get_stock_totals_map
 
 from .forms import (
     StyledLoginForm,
@@ -42,6 +45,13 @@ class HomeView(LoginRequiredMixin, TemplateView):
         ctx["total_satuan"] = Satuan.objects.filter(is_active=True).count()
         ctx["total_customer"] = Customer.objects.filter(is_active=True).count()
         ctx["total_mapping"] = MappingSKUCustomer.objects.filter(is_active=True).count()
+        ctx["total_stok_fisik"] = sum(get_stock_totals_map().values())
+        ctx["pending_produksi"] = LaporanProduksi.objects.filter(status=LaporanProduksi.Status.SUBMITTED).count()
+        ctx["pending_opname"] = StokOpname.objects.filter(status=StokOpname.Status.SUBMITTED).count()
+        ctx["pending_rusak"] = PembuanganRusak.objects.filter(status=PembuanganRusak.Status.SUBMITTED).count()
+        ctx["total_pending_approval"] = (
+            ctx["pending_produksi"] + ctx["pending_opname"] + ctx["pending_rusak"]
+        )
         if self.request.user.has_any_role((User.Role.ADMIN,)):
             ctx["total_users"] = User.objects.filter(is_active=True).count()
         if self.request.user.has_any_role((User.Role.ADMIN, User.Role.OWNER)):

@@ -28,9 +28,9 @@ Sistem web terintegrasi untuk **PT Meraki Cipta Rasa** yang menggabungkan:
 ## 3. Peran & Hak Akses (Dicek di Server)
 | Peran | Tugas Utama |
 |---|---|
-| **Admin** | Kelola user dan master data (produk, satuan, customer, mapping SKU), terima draft PO & input/upload PO (manual, PDF Segari, Excel/API), konfirmasi SO, approve laporan produksi, lihat hasil prediksi |
-| **Gudang** | Lihat PO/SO yang sudah dimasukkan Admin (*read-only*, tidak mengubah PO), input & submit laporan produksi harian, buat Delivery Order (DO) dan keluarkan barang, input stok opname |
-| **Owner** | Pantau dashboard dan semua laporan (read-only), lihat prediksi & evaluasi (`R²`/`MAPE`), lihat audit log, approve adjustment stok opname |
+| **Admin** | Kelola user dan master data (produk, satuan, customer, mapping SKU), terima draft PO & input/upload PO (manual, PDF Segari, Excel/API), konfirmasi SO, **approve seluruh transaksi** (laporan produksi, stok opname, pembuangan barang rusak), import/input stok awal, lihat hasil prediksi |
+| **Gudang** | Lihat PO/SO yang sudah dimasukkan Admin (*read-only*, tidak mengubah PO), input & submit laporan produksi harian (Full Time), buat Delivery Order (DO) dan keluarkan barang, input & submit stok opname serta pembuangan barang rusak |
+| **Owner** | **Monitoring saja (read-only)**: pantau dashboard, semua laporan, saldo & ledger stok, rekap produksi, PO/SO, prediksi & evaluasi (`R²`/`MAPE`), dan audit log |
 
 Semua perubahan penting dan akses yang ditolak (`403`) dicatat pada **Audit Log** (siapa, role, kapan, aksi, diff sebelum–sesudah, IP).
 
@@ -66,7 +66,7 @@ Stok fisik & stok keep berkurang (lewat ledger)
 - **Seed Segari**: Customer `CUST-SGR` (**PT Sayur Untuk Semua / Segari**) dan **28 Mapping SKU** dari 2 dokumen PO asli Segari.
 
 ### Fitur 2: Laporan Produksi Harian & Stok (Tahap 2)
-- Gudang mencatat laporan produksi harian: tanggal, shift, produk (`pack`), target, hasil bagus, reject/waste, jam mulai–selesai, downtime, catatan.
+- Gudang mencatat laporan produksi harian: tanggal, shift (`Full Time`), produk (`pack`), target, hasil bagus, reject/waste, jam mulai–selesai, downtime, catatan.
 - Alur status: `Draft` → `Submitted` → `Approved` (atau dikembalikan untuk diperbaiki).
 - Saat `Approved`, hasil bagus otomatis menambah stok lewat **ledger** di dalam `transaction.atomic`. Laporan `Approved` terkunci (koreksi lewat revisi tercatat).
 - Tiga angka stok per produk (satuan `pack`):
@@ -97,7 +97,7 @@ Struktur PO mengacu pada dokumen asli **PT Sayur Untuk Semua (Segari)**:
 ### Fitur 4: Stok Opname (Tahap 4)
 - Gudang menghitung fisik per produk (satuan `pack`) lalu input hasilnya.
 - Sistem membandingkan stok fisik vs stok sistem dan menampilkan selisih.
-- Jika ada selisih, dibuat dokumen **adjustment** lengkap dengan alasan dan harus di-approve **Owner**.
+- Jika ada selisih, dibuat dokumen **adjustment** lengkap dengan alasan dan harus di-approve **Admin**.
 - Setelah `Approved`, penyesuaian masuk lewat **ledger** di dalam `transaction.atomic`.
 
 ### Fitur 5: Prediksi Produksi — Regresi Linear Sederhana (Tahap 5)
@@ -136,7 +136,7 @@ Struktur PO mengacu pada dokumen asli **PT Sayur Untuk Semua (Segari)**:
 - **Tahap 1**: Setup Django + MySQL, login, role (`admin`/`gudang`/`owner`), master produk/satuan/customer/mapping SKU (termasuk satuan `pack`, barcode & PO Unit, seed 35 produk + customer Segari + 28 mapping SKU Segari), audit log.
 - **Tahap 2**: Laporan produksi harian (approval) + ledger stok (`pack`) + stok total/keep/available.
 - **Tahap 3**: PO (manual + upload PDF Segari & Excel/API khusus Admin), SO, DO/Surat Jalan (partial delivery), Gudang read-only PO/SO.
-- **Tahap 4**: Stok opname dan adjustment (approval Owner).
+- **Tahap 4**: Stok opname dan adjustment (approval Admin) — dipercepat ke Tahap 2 sesuai permintaan.
 - **Tahap 5**: Prediksi produksi Regresi Linear Sederhana (`Y = a + bX`) + evaluasi `R²` & `MAPE` + grafik.
 - **Tahap 6**: Dashboard lengkap, laporan, Black Box Testing, dan uji responsif perangkat.
 

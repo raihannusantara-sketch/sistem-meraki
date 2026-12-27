@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Import & Input Stok Awal - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Import &amp; Input Stok Awal{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card content-card h-100">
+      <div class="card-header bg-white fw-semibold">Input Manual Stok Awal</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="mode" value="manual">
+          <input type="hidden" name="idempotency_token" value="{{ manual_token }}">
+          {% for field in manual_form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus-circle me-1"></i> Simpan Stok Awal Manual
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card content-card h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Upload Excel (.xlsx) / CSV (.csv)</span>
+        <a href="{% url 'stok:stok_awal_template' %}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-download me-1"></i> Download Template
+        </a>
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="mode" value="preview_file">
+          {% for field in upload_form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-outline-primary">
+            <i class="bi bi-eye me-1"></i> Validasi &amp; Preview File
+          </button>
+        </form>
+
+        {% if preview %}
+          <hr class="my-4">
+          <h6 class="fw-semibold">Hasil Validasi: {{ preview.nama_file }}</h6>
+          <div class="d-flex gap-2 mb-3">
+            <span class="badge text-bg-success">Valid: {{ preview.valid_rows|length }}</span>
+            <span class="badge text-bg-danger">Error: {{ preview.error_rows|length }}</span>
+          </div>
+
+          {% if preview.error_rows %}
+            <div class="alert alert-danger small">
+              <div class="fw-semibold mb-1">Baris bermasalah (tidak akan di-import):</div>
+              <ul class="mb-0">
+                {% for err in preview.error_rows %}
+                  <li>Baris {{ err.baris }} ({{ err.kode_sku|default:"-" }}): {{ err.error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {% if preview.valid_rows %}
+            <div class="table-responsive mb-3" style="max-height: 240px;">
+              <table class="table table-sm table-bordered mb-0">
+                <thead>
+                  <tr><th>Baris</th><th>SKU</th><th>Produk</th><th class="text-end">Qty</th><th>Catatan</th></tr>
+                </thead>
+                <tbody>
+                  {% for r in preview.valid_rows %}
+                    <tr>
+                      <td class="small">{{ r.baris }}</td>
+                      <td class="small fw-semibold">{{ r.kode_sku }}</td>
+                      <td class="small">{{ r.nama_produk }}</td>
+                      <td class="small text-end">{{ r.qty }} {{ r.satuan }}</td>
+                      <td class="small">{{ r.catatan|default:"-" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="mode" value="commit_file">
+              <input type="hidden" name="token" value="{{ preview.token }}">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check2-circle me-1"></i> Simpan {{ preview.valid_rows|length }} Baris Valid ke Ledger
+              </button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card content-card">
+  <div class="card-header bg-white fw-semibold">Riwayat Import / Input Stok Awal</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Kode Batch</th>
+          <th>Tanggal</th>
+          <th>Sumber</th>
+          <th>File</th>
+          <th class="text-end">Baris</th>
+          <th>Oleh</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+          <tr>
+            <td class="fw-semibold">{{ b.kode_batch }}</td>
+            <td class="small">{{ b.tanggal|date:"d/m/Y" }}</td>
+            <td><span class="badge text-bg-light border text-dark">{{ b.get_source_type_display }}</span></td>
+            <td class="small">{{ b.nama_file|default:"-" }}</td>
+            <td class="text-end">{{ b.total_baris }}</td>
+            <td class="small text-muted">{{ b.created_by.username }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Belum ada riwayat stok awal.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

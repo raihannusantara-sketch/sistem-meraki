@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Buat Revisi {{ parent.kode_laporan }} - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Revisi Tercatat: {{ parent.kode_laporan }}{% endblock %}
+{% block content %}
+<div class="card content-card" style="max-width: 680px;">
+  <div class="card-body p-4">
+    <div class="alert alert-info small">
+      Anda membuat revisi atas <strong>{{ parent.kode_laporan }}</strong> ({{ parent.produk.kode_sku }} - {{ parent.produk.nama }}, {{ parent.tanggal|date:"d/m/Y" }}).
+      Hasil bagus sebelumnya: <strong>{{ parent.hasil_bagus }} pack</strong>.
+      Saat revisi ini di-approve Admin, hanya <strong>selisihnya</strong> yang masuk ke ledger stok.
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Simpan Draft Revisi</button>
+        <a href="{% url 'produksi:detail' parent.pk %}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

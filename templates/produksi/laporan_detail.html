@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Detail {{ laporan.kode_laporan }} - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Laporan Produksi: {{ laporan.kode_laporan }}{% endblock %}
+{% block content %}
+<div class="card content-card mb-3">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <h5 class="fw-bold mb-0">{{ laporan.kode_laporan }}</h5>
+          {% if laporan.nomor_revisi > 0 %}<span class="badge text-bg-info">Revisi {{ laporan.nomor_revisi }}</span>{% endif %}
+          {% if laporan.is_superseded %}<span class="badge text-bg-secondary">Digantikan oleh revisi baru</span>{% endif %}
+          {% if laporan.status == 'APPROVED' %}<span class="badge text-bg-success">Approved (Terkunci)</span>
+          {% elif laporan.status == 'SUBMITTED' %}<span class="badge text-bg-warning">Diajukan (Menunggu Approval Admin)</span>
+          {% elif laporan.status == 'REVISION_REQUESTED' %}<span class="badge text-bg-danger">Dikembalikan</span>
+          {% else %}<span class="badge text-bg-secondary">Draft</span>{% endif %}
+        </div>
+        {% if laporan.revisi_dari %}
+          <div class="small text-muted">
+            Revisi dari: <a href="{% url 'produksi:detail' laporan.revisi_dari.pk %}">{{ laporan.revisi_dari.kode_laporan }}</a>
+            (Hasil bagus sebelumnya: <strong>{{ laporan.revisi_dari.hasil_bagus }}</strong> pack)
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'produksi:list' %}" class="btn btn-outline-secondary btn-sm">Kembali</a>
+        {% if request.user.is_gudang_role and laporan.is_editable %}
+          <a href="{% url 'produksi:update' laporan.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+          <form method="post" action="{% url 'produksi:submit' laporan.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm">Ajukan ke Admin</button>
+          </form>
+        {% endif %}
+        {% if request.user.is_gudang_role and laporan.can_create_revision %}
+          <a href="{% url 'produksi:revise' laporan.pk %}" class="btn btn-outline-warning btn-sm">
+            <i class="bi bi-pencil-square me-1"></i> Buat Revisi Tercatat
+          </a>
+        {% endif %}
+        {% if request.user.is_admin_role and laporan.status == 'SUBMITTED' %}
+          <form method="post" action="{% url 'produksi:approve' laporan.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="bi bi-check-lg me-1"></i> Approve &amp; Masuk Stok
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if laporan.alasan_pengembalian %}
+      <div class="alert alert-danger py-2 small">Alasan dikembalikan: {{ laporan.alasan_pengembalian }}</div>
+    {% endif %}
+    {% if laporan.alasan_revisi %}
+      <div class="alert alert-info py-2 small">Alasan revisi: {{ laporan.alasan_revisi }}</div>
+    {% endif %}
+
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Tanggal</dt><dd class="col-sm-3">{{ laporan.tanggal|date:"d/m/Y" }}</dd>
+      <dt class="col-sm-3">Shift</dt><dd class="col-sm-3">{{ laporan.get_shift_display }}</dd>
+      <dt class="col-sm-3">Produk</dt><dd class="col-sm-9">{{ laporan.produk.kode_sku }} - {{ laporan.produk.nama }} ({{ laporan.produk.satuan.kode }})</dd>
+      <dt class="col-sm-3">Target</dt><dd class="col-sm-3">{{ laporan.target_qty }} pack</dd>
+      <dt class="col-sm-3">Hasil Bagus</dt><dd class="col-sm-3 fw-bold text-success">{{ laporan.hasil_bagus }} pack ({{ laporan.persen_target }}%)</dd>
+      <dt class="col-sm-3">Reject / Waste</dt><dd class="col-sm-3 text-danger">{{ laporan.reject_qty }} pack ({{ laporan.persen_reject }}%)</dd>
+      <dt class="col-sm-3">Downtime</dt><dd class="col-sm-3">{{ laporan.downtime_menit }} menit</dd>
+      <dt class="col-sm-3">Jam Mulai / Selesai</dt><dd class="col-sm-9">{{ laporan.jam_mulai|default:"-" }} s.d. {{ laporan.jam_selesai|default:"-" }}</dd>
+      <dt class="col-sm-3">Catatan</dt><dd class="col-sm-9">{{ laporan.catatan|default:"-" }}</dd>
+      <dt class="col-sm-3">Dibuat Oleh</dt><dd class="col-sm-3">{{ laporan.created_by.username }}</dd>
+      <dt class="col-sm-3">Approved Oleh</dt><dd class="col-sm-3">{% if laporan.approved_by %}{{ laporan.approved_by.username }} ({{ laporan.approved_at|date:"d/m/Y H:i" }}){% else %}-{% endif %}</dd>
+    </dl>
+
+    {% if request.user.is_admin_role and laporan.status == 'SUBMITTED' %}
+      <form method="post" action="{% url 'produksi:return' laporan.pk %}" class="mt-3 pt-3 border-top d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <input type="text" name="alasan_pengembalian" class="form-control form-control-sm" style="max-width: 380px;" placeholder="Alasan pengembalian ke Gudang..." required>
+        <button type="submit" class="btn btn-outline-danger btn-sm">Kembalikan untuk Diperbaiki</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if ledger_entries %}
+<div class="card content-card mb-3">
+  <div class="card-header bg-white fw-semibold">Jejak Mutasi Ledger dari Laporan Ini</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr><th>Waktu</th><th>Jenis</th><th class="text-end">Perubahan</th><th class="text-end">Saldo Akhir</th><th>Catatan</th></tr>
+      </thead>
+      <tbody>
+        {% for e in ledger_entries %}
+          <tr>
+            <td class="small">{{ e.created_at|date:"d/m/Y H:i:s" }}</td>
+            <td class="small">{{ e.get_movement_type_display }}</td>
+            <td class="text-end fw-semibold {% if e.qty_change > 0 %}text-success{% else %}text-danger{% endif %}">{% if e.qty_change > 0 %}+{% endif %}{{ e.qty_change }}</td>
+            <td class="text-end">{{ e.balance_after }}</td>
+            <td class="small">{{ e.note }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if revisions %}
+<div class="card content-card">
+  <div class="card-header bg-white fw-semibold">Riwayat Revisi Turunan</div>
+  <ul class="list-group list-group-flush">
+    {% for r in revisions %}
+      <li class="list-group-item d-flex justify-content-between align-items-center small">
+        <a href="{% url 'produksi:detail' r.pk %}">{{ r.kode_laporan }} (Rev {{ r.nomor_revisi }})</a>
+        <span>Bagus: {{ r.hasil_bagus }} pack &middot; {{ r.get_status_display }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

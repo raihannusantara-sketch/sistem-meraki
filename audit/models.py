@@ -10,6 +10,12 @@ class AuditLog(models.Model):
         UPDATE = "UPDATE", "Ubah Data"
         DEACTIVATE = "DEACTIVATE", "Nonaktifkan"
         ACTIVATE = "ACTIVATE", "Aktifkan"
+        SUBMIT = "SUBMIT", "Ajukan"
+        APPROVE = "APPROVE", "Approve"
+        RETURN = "RETURN", "Kembalikan"
+        REJECT = "REJECT", "Tolak"
+        REVISE = "REVISE", "Revisi"
+        IMPORT = "IMPORT", "Import Data"
         ACCESS_DENIED = "ACCESS_DENIED", "Akses Ditolak"
 
     user = models.ForeignKey(

@@ -98,3 +98,39 @@ class MasterDataPermission(BasePermission):
         if not allowed:
             _record_access_denied(request, "DRF MasterDataPermission")
         return allowed
+
+
+class AllRolesReadOnlyPermission(BasePermission):
+    """Admin, Gudang, Owner: read-only."""
+
+    message = "Data ini bersifat read-only."
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if request.method in SAFE_METHODS:
+            allowed = user.has_any_role({User.Role.ADMIN, User.Role.OWNER, User.Role.GUDANG})
+        else:
+            allowed = False
+        if not allowed:
+            _record_access_denied(request, "DRF AllRolesReadOnlyPermission")
+        return allowed
+
+
+class GudangWriteAllReadPermission(BasePermission):
+    """All roles can read; only Gudang can create/update drafts."""
+
+    message = "Hanya peran Gudang yang dapat membuat atau mengubah data ini."
+
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if request.method in SAFE_METHODS:
+            allowed = user.has_any_role({User.Role.ADMIN, User.Role.OWNER, User.Role.GUDANG})
+        else:
+            allowed = user.has_any_role({User.Role.GUDANG})
+        if not allowed:
+            _record_access_denied(request, "DRF GudangWriteAllReadPermission")
+        return allowed

@@ -29,6 +29,8 @@ INSTALLED_APPS = [
     "audit",
     "accounts",
     "master",
+    "stok",
+    "produksi",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Rekap Produksi - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Rekap Produksi ({{ periode|title }}){% endblock %}
+{% block content %}
+<div class="card content-card mb-3">
+  <div class="card-body">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+      <div>
+        <label class="form-label small mb-1">Periode</label>
+        <select name="periode" class="form-select form-select-sm" style="width: 140px;">
+          <option value="harian" {% if periode == 'harian' %}selected{% endif %}>Harian</option>
+          <option value="mingguan" {% if periode == 'mingguan' %}selected{% endif %}>Mingguan</option>
+          <option value="bulanan" {% if periode == 'bulanan' %}selected{% endif %}>Bulanan</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label small mb-1">Dari Tanggal</label>
+        <input type="date" name="start" value="{{ start_str }}" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label class="form-label small mb-1">Sampai Tanggal</label>
+        <input type="date" name="end" value="{{ end_str }}" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label class="form-label small mb-1">Produk</label>
+        <select name="produk" class="form-select form-select-sm" style="width: 210px;">
+          <option value="">Semua produk</option>
+          {% for p in produk_list %}
+            <option value="{{ p.pk }}" {% if selected_produk == p.pk|stringformat:'s' %}selected{% endif %}>{{ p.kode_sku }} - {{ p.nama }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Tampilkan Rekap</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card"><div class="card-body">
+      <div class="small text-muted">Total Target</div>
+      <div class="fs-4 fw-bold">{{ summary.target }} <span class="fs-6 fw-normal text-muted">pack</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card"><div class="card-body">
+      <div class="small text-muted">Total Hasil Bagus</div>
+      <div class="fs-4 fw-bold text-success">{{ summary.hasil_bagus }} <span class="fs-6 fw-normal">({{ summary.persen_target }}%)</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card"><div class="card-body">
+      <div class="small text-muted">Total Reject</div>
+      <div class="fs-4 fw-bold text-danger">{{ summary.reject }} <span class="fs-6 fw-normal">({{ summary.persen_reject }}%)</span></div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card"><div class="card-body">
+      <div class="small text-muted">Total Downtime</div>
+      <div class="fs-4 fw-bold">{{ summary.downtime_menit }} <span class="fs-6 fw-normal text-muted">menit</span></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card content-card">
+  <div class="card-header bg-white small text-muted">Hanya menghitung laporan berstatus <strong>Approved</strong> versi terbaru (revisi lama tidak didobel hitung).</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Periode</th>
+          <th>Produk</th>
+          <th class="text-end">Target</th>
+          <th class="text-end">Aktual Bagus</th>
+          <th class="text-end">% Target</th>
+          <th class="text-end">Reject</th>
+          <th class="text-end">% Reject</th>
+          <th class="text-end">Downtime</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="small text-nowrap fw-semibold">
+              {% if periode == 'bulanan' %}{{ r.periode_date|date:"F Y" }}
+              {% else %}{{ r.periode_date|date:"d/m/Y" }}{% endif %}
+            </td>
+            <td class="small"><span class="fw-semibold">{{ r.kode_sku }}</span> {{ r.nama_produk }} <span class="text-muted">({{ r.satuan }})</span></td>
+            <td class="text-end">{{ r.target }}</td>
+            <td class="text-end fw-semibold text-success">{{ r.hasil_bagus }}</td>
+            <td class="text-end small">{{ r.persen_target }}%</td>
+            <td class="text-end text-danger">{{ r.reject }}</td>
+            <td class="text-end small">{{ r.persen_reject }}%</td>
+            <td class="text-end small">{{ r.downtime_menit }} mnt</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data produksi Approved pada periode ini.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

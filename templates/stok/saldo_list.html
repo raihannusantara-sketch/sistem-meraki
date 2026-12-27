@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Saldo Stok - Meraki Cipta Rasa{% endblock %}
+{% block page_title %}Saldo Stok (pack){% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="text-muted small">Total Stok Fisik (Semua Produk)</div>
+        <div class="fs-3 fw-bold">{{ grand_total }} <span class="fs-6 fw-normal text-muted">pack</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card content-card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari SKU / nama produk...">
+        <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+      </form>
+      <div class="d-flex gap-2">
+        <a href="{% url 'stok:ledger_list' %}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-journal-text me-1"></i> Ledger Mutasi
+        </a>
+        {% if request.user.is_admin_role %}
+          <a href="{% url 'stok:stok_awal' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-file-earmark-arrow-up me-1"></i> Import Stok Awal
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Kode SKU</th>
+            <th>Nama Produk</th>
+            <th>Satuan</th>
+            <th class="text-end">Safety Stock</th>
+            <th class="text-end">Stok Total</th>
+            <th class="text-end">Stok Keep</th>
+            <th class="text-end">Stok Available</th>
+            <th class="text-end">Mutasi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td class="fw-semibold">{{ item.kode_sku }}</td>
+              <td>{{ item.nama }}</td>
+              <td>{{ item.satuan.kode }}</td>
+              <td class="text-end text-muted">{{ item.safety_stock }}</td>
+              <td class="text-end fw-semibold">{{ item.stok_total }}</td>
+              <td class="text-end text-muted">{{ item.stok_keep }}</td>
+              <td class="text-end fw-bold {% if item.stok_available < item.safety_stock %}text-danger{% endif %}">{{ item.stok_available }}</td>
+              <td class="text-end">
+                <a href="{% url 'stok:ledger_list' %}?produk={{ item.pk }}" class="btn btn-outline-secondary btn-sm">Riwayat</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">Belum ada produk aktif.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}
