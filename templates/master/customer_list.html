@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Master Customer - Sistem Meraki{% endblock %}
+{% block page_title %}Master Customer{% endblock %}
+{% block content %}
+<div class="card content-card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari kode / nama / telepon...">
+        <select name="status" class="form-select form-select-sm" style="width: 140px;">
+          <option value="">Semua status</option>
+          <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Aktif</option>
+          <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Nonaktif</option>
+        </select>
+        <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+      </form>
+      {% if request.user.is_admin_role %}
+        <a href="{% url 'master:customer_create' %}" class="btn btn-primary btn-sm">
+          <i class="bi bi-plus-lg me-1"></i> Tambah Customer
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Customer</th>
+            <th>Telepon</th>
+            <th>Email</th>
+            <th>Pembayaran Default</th>
+            <th>Status</th>
+            {% if request.user.is_admin_role %}<th class="text-end">Aksi</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td class="fw-semibold">{{ item.kode_customer }}</td>
+              <td>{{ item.nama }}</td>
+              <td class="small">{{ item.telepon|default:"-" }}</td>
+              <td class="small">{{ item.email|default:"-" }}</td>
+              <td class="small">{{ item.metode_pembayaran_default|default:"-" }}</td>
+              <td>
+                {% if item.is_active %}<span class="badge text-bg-success">Aktif</span>{% else %}<span class="badge text-bg-secondary">Nonaktif</span>{% endif %}
+              </td>
+              {% if request.user.is_admin_role %}
+                <td class="text-end text-nowrap">
+                  <a href="{% url 'master:customer_update' item.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                  <form method="post" action="{% url 'master:customer_toggle_active' item.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if item.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                      {% if item.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                    </button>
+                  </form>
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data customer.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

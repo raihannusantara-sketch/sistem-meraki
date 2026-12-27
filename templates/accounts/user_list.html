@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Kelola User - Sistem Meraki{% endblock %}
+{% block page_title %}Kelola User{% endblock %}
+{% block content %}
+<div class="card content-card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 200px;" placeholder="Cari username / nama...">
+        <select name="role" class="form-select form-select-sm" style="width: 140px;">
+          <option value="">Semua role</option>
+          {% for val, label in roles %}
+            <option value="{{ val }}" {% if selected_role == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 140px;">
+          <option value="">Semua status</option>
+          <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Aktif</option>
+          <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Nonaktif</option>
+        </select>
+        <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+      </form>
+      <a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Tambah User
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td class="fw-semibold">{{ u.username }}</td>
+              <td>{{ u.get_full_name|default:"-" }}</td>
+              <td class="small">{{ u.email|default:"-" }}</td>
+              <td><span class="badge text-bg-primary bg-opacity-75">{{ u.get_role_display }}</span></td>
+              <td>
+                {% if u.is_active %}
+                  <span class="badge text-bg-success">Aktif</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Nonaktif</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                <a href="{% url 'accounts:user_reset_password' u.pk %}" class="btn btn-outline-warning btn-sm">Password</a>
+                {% if u.pk != request.user.pk %}
+                  <form method="post" action="{% url 'accounts:user_toggle_active' u.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                      {% if u.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                    </button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data user.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

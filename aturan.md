@@ -1,0 +1,9 @@
+- Stack: Python, Django, Django REST Framework, MySQL, Bootstrap.
+- Acuan: BLUEPRINT.md. Kalau bertentangan dengan file ini, ikuti file ini.
+- Kerjakan hanya tahap yang diminta, lalu berhenti.
+- Sebelum coding, tulis rencana dan tunggu persetujuan saya.
+- Kalau ada yang ambigu, tanya. Jangan menebak.
+- Rahasia disimpan di .env. Jangan hapus data atau migrasi tanpa izin.
+- Perubahan stok lewat ledger, di dalam transaction.atomic.
+- Buat test, jalankan, dan laporkan hasil aslinya.
+- Akhiri dengan ringkasan file yang diubah dan cara mengecek manual.

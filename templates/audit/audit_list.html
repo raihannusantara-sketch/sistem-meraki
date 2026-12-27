@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Audit Log - Sistem Meraki{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+<div class="card content-card">
+  <div class="card-body">
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 220px;" placeholder="Cari user / objek / model...">
+      <select name="action" class="form-select form-select-sm" style="width: 170px;">
+        <option value="">Semua aksi</option>
+        {% for val, label in actions %}
+          <option value="{{ val }}" {% if selected_action == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="model" value="{{ selected_model }}" class="form-control form-control-sm" style="width: 170px;" placeholder="Filter model...">
+      <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>User (Role)</th>
+            <th>Aksi</th>
+            <th>Model</th>
+            <th>Objek</th>
+            <th>Perubahan</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="small text-nowrap">{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+              <td class="small">
+                <span class="fw-semibold">{{ log.username_snapshot|default:"system" }}</span>
+                <div class="text-muted">{{ log.role_snapshot|default:"-" }}</div>
+              </td>
+              <td>
+                {% if log.action == 'ACCESS_DENIED' %}
+                  <span class="badge text-bg-danger">{{ log.get_action_display }}</span>
+                {% elif log.action == 'DEACTIVATE' %}
+                  <span class="badge text-bg-warning">{{ log.get_action_display }}</span>
+                {% elif log.action == 'CREATE' or log.action == 'ACTIVATE' %}
+                  <span class="badge text-bg-success">{{ log.get_action_display }}</span>
+                {% elif log.action == 'UPDATE' %}
+                  <span class="badge text-bg-primary">{{ log.get_action_display }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ log.get_action_display }}</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ log.model_name|default:"-" }}</td>
+              <td class="small">{{ log.object_repr|default:"-" }}</td>
+              <td class="small"><code class="text-wrap">{{ log.changes|default:"-" }}</code></td>
+              <td class="small text-muted text-nowrap">{{ log.ip_address|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada catatan audit log.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

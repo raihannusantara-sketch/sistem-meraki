@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Mapping SKU Customer - Sistem Meraki{% endblock %}
+{% block page_title %}Mapping SKU Customer{% endblock %}
+{% block content %}
+<div class="card content-card">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="width: 240px;" placeholder="Cari ID / barcode / produk...">
+        <select name="customer" class="form-select form-select-sm" style="width: 180px;">
+          <option value="">Semua customer</option>
+          {% for c in customers %}
+            <option value="{{ c.pk }}" {% if selected_customer == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.kode_customer }} - {{ c.nama }}</option>
+          {% endfor %}
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 140px;">
+          <option value="">Semua status</option>
+          <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Aktif</option>
+          <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Nonaktif</option>
+        </select>
+        <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i> Filter</button>
+      </form>
+      {% if request.user.is_admin_role %}
+        <a href="{% url 'master:mapping_create' %}" class="btn btn-primary btn-sm">
+          <i class="bi bi-plus-lg me-1"></i> Tambah Mapping
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>ID / SKU Customer</th>
+            <th>Barcode</th>
+            <th>Nama di PO</th>
+            <th>PO Unit</th>
+            <th>Produk Internal</th>
+            <th>Status</th>
+            {% if request.user.is_admin_role %}<th class="text-end">Aksi</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td><span class="fw-semibold">{{ item.customer.kode_customer }}</span> <span class="small text-muted d-block">{{ item.customer.nama }}</span></td>
+              <td class="fw-semibold small">{{ item.kode_sku_customer }}</td>
+              <td class="small text-muted">{{ item.barcode_customer|default:"-" }}</td>
+              <td class="small">{{ item.nama_sku_customer|default:"-" }}</td>
+              <td class="small text-nowrap">{{ item.po_unit|default:"-" }}</td>
+              <td class="small">{{ item.produk.kode_sku }} - {{ item.produk.nama }} <span class="text-muted">({{ item.produk.satuan.kode }})</span></td>
+              <td>
+                {% if item.is_active %}<span class="badge text-bg-success">Aktif</span>{% else %}<span class="badge text-bg-secondary">Nonaktif</span>{% endif %}
+              </td>
+              {% if request.user.is_admin_role %}
+                <td class="text-end text-nowrap">
+                  <a href="{% url 'master:mapping_update' item.pk %}" class="btn btn-outline-primary btn-sm">Edit</a>
+                  <form method="post" action="{% url 'master:mapping_toggle_active' item.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if item.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                      {% if item.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                    </button>
+                  </form>
+                </td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data mapping SKU customer.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

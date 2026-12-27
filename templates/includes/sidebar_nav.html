@@ -1,0 +1,31 @@
+<nav class="nav flex-column mt-2">
+  <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'accounts:home' %}">
+    <i class="bi bi-speedometer2"></i><span>Beranda</span>
+  </a>
+
+  <div class="nav-section">Master Data</div>
+  <a class="nav-link {% if 'produk' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:produk_list' %}">
+    <i class="bi bi-box-seam"></i><span>Produk</span>
+  </a>
+  <a class="nav-link {% if 'satuan' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:satuan_list' %}">
+    <i class="bi bi-rulers"></i><span>Satuan</span>
+  </a>
+  <a class="nav-link {% if 'customer' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:customer_list' %}">
+    <i class="bi bi-people"></i><span>Customer</span>
+  </a>
+  <a class="nav-link {% if 'mapping' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'master:mapping_list' %}">
+    <i class="bi bi-arrow-left-right"></i><span>Mapping SKU</span>
+  </a>
+
+  {% if request.user.is_admin_role or request.user.is_owner_role %}
+    <div class="nav-section">Sistem</div>
+    {% if request.user.is_admin_role %}
+      <a class="nav-link {% if 'user_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'accounts:user_list' %}">
+        <i class="bi bi-person-gear"></i><span>Kelola User</span>
+      </a>
+    {% endif %}
+    <a class="nav-link {% if request.resolver_match.app_name == 'audit' %}active{% endif %}" href="{% url 'audit:list' %}">
+      <i class="bi bi-clock-history"></i><span>Audit Log</span>
+    </a>
+  {% endif %}
+</nav>
